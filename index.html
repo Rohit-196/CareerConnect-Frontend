@@ -2,12 +2,45 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>CareerConnect | Find jobs and hire talent</title>
+    <meta
+      name="description"
+      content="Search openings by role, skill or keyword, apply with your saved profile and track every application. Recruiters can post jobs and review applicants in one place."
+    />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
+
+    <!-- Link previews when the site is shared -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CareerConnect" />
+    <meta property="og:title" content="CareerConnect | Find jobs and hire talent" />
+    <meta
+      property="og:description"
+      content="Search openings, apply with your saved profile and track every application in one place."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Matches the app background so there is no white flash before the page loads -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #faf8f4;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+
+    <noscript>
+      CareerConnect needs JavaScript to run. Please turn it on in your browser
+      and reload this page.
+    </noscript>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
