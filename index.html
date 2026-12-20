@@ -11,8 +11,7 @@
     />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf8f4" />
 
     <!-- Link previews when the site is shared -->
     <meta property="og:type" content="website" />
@@ -24,23 +23,266 @@
     />
     <meta name="twitter:card" content="summary" />
 
-    <!-- Matches the app background so there is no white flash before the page loads -->
+    <!--
+      Splash screen. Plain HTML + CSS, so it paints as soon as this file arrives,
+      before any JavaScript has downloaded. React removes it via src/lib/splash.js
+      once the app is ready. System fonts are used on purpose: the brand fonts
+      are part of the JS/CSS bundle and are not available yet at this point.
+    -->
     <style>
       html,
       body {
         margin: 0;
         background: #faf8f4;
       }
+
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: #faf8f4;
+        color: #1c1917;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+      }
+
+      #splash.splash-hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .splash-glow {
+        position: absolute;
+        width: min(80vw, 560px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          closest-side,
+          rgba(15, 92, 77, 0.14),
+          rgba(15, 92, 77, 0)
+        );
+        animation: splash-pulse 3.2s ease-in-out infinite;
+      }
+
+      .splash-inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .splash-mark {
+        width: 64px;
+        height: 64px;
+        animation: splash-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      .splash-mark path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        animation: splash-draw 0.9s ease-out 0.15s both;
+      }
+
+      .splash-word {
+        margin: 20px 0 0;
+        font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        animation: splash-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+      }
+
+      .splash-word span {
+        color: #0f5c4d;
+      }
+
+      .splash-tag {
+        max-width: 26ch;
+        margin: 10px 0 0;
+        color: #57534e;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        text-wrap: balance;
+        animation: splash-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+      }
+
+      .splash-bar {
+        width: 160px;
+        height: 3px;
+        margin-top: 32px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(15, 92, 77, 0.14);
+        animation: splash-in 0.6s ease 0.45s both;
+      }
+
+      .splash-bar span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 999px;
+        background: #0f5c4d;
+        animation: splash-slide 1.4s ease-in-out infinite;
+      }
+
+      .splash-slow {
+        display: none;
+        margin: 24px 0 0;
+        max-width: 30ch;
+        color: #57534e;
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      .splash-slow button {
+        display: block;
+        margin: 12px auto 0;
+        min-height: 44px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 8px;
+        background: #0f5c4d;
+        color: #faf8f4;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      #splash.splash-slow-show .splash-slow {
+        display: block;
+      }
+
+      @keyframes splash-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes splash-draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes splash-pulse {
+        0%,
+        100% {
+          opacity: 0.55;
+          transform: scale(0.92);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.06);
+        }
+      }
+
+      @keyframes splash-slide {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(260%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #splash *,
+        #splash {
+          animation: none !important;
+        }
+        .splash-bar span {
+          width: 100%;
+          opacity: 0.5;
+        }
+      }
     </style>
+
+    <noscript>
+      <style>
+        #splash {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
+
+    <div id="splash" role="status" aria-live="polite" aria-label="Loading CareerConnect">
+      <div class="splash-glow" aria-hidden="true"></div>
+
+      <div class="splash-inner">
+        <svg class="splash-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0f5c4d" />
+          <path
+            d="M20.95 11.05A7 7 0 1 0 20.95 20.95"
+            pathLength="1"
+            fill="none"
+            stroke="#faf8f4"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <p class="splash-word">Career<span>Connect</span></p>
+        <p class="splash-tag">Building your career, connecting opportunities.</p>
+
+        <div class="splash-bar" aria-hidden="true"><span></span></div>
+
+        <p class="splash-slow">
+          This is taking longer than usual. Check your connection, then reload.
+          <button type="button" onclick="location.reload()">Reload page</button>
+        </p>
+      </div>
+    </div>
 
     <noscript>
       CareerConnect needs JavaScript to run. Please turn it on in your browser
       and reload this page.
     </noscript>
 
-    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Not a timeout that hides the splash: after 12s it only adds a hint and a
+      // reload button, so nobody is left staring at a spinner that never ends.
+      (function () {
+        var showHint = function () {
+          var splash = document.getElementById("splash");
+          if (splash) splash.classList.add("splash-slow-show");
+        };
+        window.__splashTimer = setTimeout(showHint, 12000);
+        var fail = function () {
+          clearTimeout(window.__splashTimer);
+          showHint();
+        };
+        // Vite strips onerror attributes from the built script tag, so listen
+        // for failed <script> loads (capture phase: load errors don't bubble).
+        window.addEventListener(
+          "error",
+          function (e) {
+            if (e.target && e.target.tagName === "SCRIPT") fail();
+          },
+          true
+        );
+      })();
+    </script>
+    <script
+      type="module"
+      src="/src/main.jsx"
+    ></script>
   </body>
 </html>

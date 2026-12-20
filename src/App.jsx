@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   createBrowserRouter,
   Outlet,
@@ -11,6 +11,8 @@ import Home from "./components/Home";
 
 import ProtectedRoute from "./components/admin/ProtectedRoute";
 import StudentProtectedRoute from "./components/StudentProtectedRoute";
+import { hideSplash } from "@/lib/splash";
+import { RouteErrorFallback } from "./components/ErrorFallback";
 
 // Everything else loads on demand, one chunk per page.
 const Login = lazy(() => import("./components/Auth/Login"));
@@ -46,6 +48,7 @@ const RootLayout = () => (
 const appRouter = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       { path: "/", element: <Home /> },
       { path: "/login", element: <Login /> },
@@ -89,9 +92,21 @@ const appRouter = createBrowserRouter([
   },
 ]);
 
+// Sits next to the router inside <Suspense>. React only runs its effect once the
+// first page (including a lazy-loaded one) is ready, which is when the splash
+// screen from index.html should fade out. It never waits for API requests.
+const SplashRemover = () => {
+  useEffect(() => {
+    hideSplash();
+  }, []);
+
+  return null;
+};
+
 const App = () => (
   <Suspense fallback={<PageLoader />}>
     <RouterProvider router={appRouter} />
+    <SplashRemover />
   </Suspense>
 );
 
